@@ -258,6 +258,7 @@
     font-size: 0.85rem;
     margin-top: 8px;
     font-weight: 600;
+    word-break: break-word;
   }
   .hidden { display: none !important; }
   .check-row {
@@ -296,7 +297,6 @@
 
 <div class="container">
 
-  <!-- 初回または設定画面 -->
   <div id="setupCard" class="card">
     <div class="card-title">
       <span>初期設定・医師からの指示</span>
@@ -307,18 +307,19 @@
       <strong>🔰 はじめての方へ（無料APIキーの準備・最初だけ1回）</strong>
       <ol>
         <li>自分のGoogleアカウントで <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> を開きます。</li>
-        <li><strong>「Google AI Studio へようこそ。」</strong>の英語画面が出たら、一番下の黒いボタン<strong>「Get started →」</strong>を押します。</li>
-        <li>メニューの<strong>「Get API key」</strong>から<strong>「Create API key」</strong>を押し、発行された文字列（<code>AIza...</code>）をコピーします。</li>
+        <li>「Google AI Studio へようこそ。」と英語の画面が出たら、一番下の黒いボタン<strong>「Get started →」</strong>を押します。</li>
+        <li>利用目的の画面で<strong>「Get started with the Gemini API」</strong>を選び<strong>「続行 →」</strong>を押します。</li>
+        <li><strong>「+ API キーを作成」</strong>を押します。プロジェクトがない場合は「No Cloud Projects Available」から<strong>「+ プロジェクトを作成」</strong>（またはGoogle Cloud Consoleで事前作成してインポート）し、発行されたキーをコピーします。</li>
         <li>下の欄に貼り付けて<strong>「🔌 接続テスト」</strong>を押してください。</li>
       </ol>
       <div class="guide-note">
-        💡 途中に単価表や「請求設定」の案内が出ても、<strong>クレジットカード登録は不要</strong>です。登録しない限り料金は一切かからず、無料枠のまま使えます。
+        💡 途中に単価表や「請求設定」・無料トライアルの案内が出ても、<strong>登録しなくて大丈夫</strong>です。無料枠のまま使えます。
       </div>
     </div>
 
     <div style="margin-bottom:12px;">
       <label for="apiKeyInput">1. 自分の Gemini APIキー</label>
-      <input type="password" id="apiKeyInput" placeholder="AIzaSy... を貼り付け">
+      <input type="password" id="apiKeyInput" placeholder="APIキーを貼り付け" autocomplete="off" autocapitalize="off" spellcheck="false">
       <div style="display:flex; gap:8px; margin-top:8px;">
         <button type="button" class="btn btn-sub btn-sm" onclick="toggleKeyVisibility()">表示切替</button>
         <button type="button" class="btn btn-accent btn-sm" onclick="testApiKey()">🔌 接続テスト</button>
@@ -372,7 +373,6 @@
     <button type="button" class="btn btn-primary" onclick="saveSettings()">✅ この内容で保存して始める</button>
   </div>
 
-  <!-- 現在の指示バナー -->
   <div id="activeRuleBanner" class="card hidden" style="padding:12px 14px; background:#f0fdfa; border-color:#99f6e4;">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
       <div style="font-size:0.84rem;">
@@ -382,7 +382,6 @@
     </div>
   </div>
 
-  <!-- 1日のサマリー -->
   <div id="mainApp" class="hidden">
     <div class="card">
       <div class="card-title">
@@ -417,7 +416,6 @@
       </div>
     </div>
 
-    <!-- 食事記録・AI解析フォーム -->
     <div class="card">
       <div class="card-title">
         <span>📷 食事を撮ってAI計算</span>
@@ -482,7 +480,6 @@
         ✨ AIで栄養計算＆アドバイスを見る
       </button>
 
-      <!-- AI解析結果プレビュー -->
       <div id="resultBox" class="advice-box hidden">
         <div style="font-weight:800; font-size:1rem; margin-bottom:6px;" id="resTitle">解析結果</div>
         <div id="resNutrients" style="font-size:0.88rem; margin-bottom:10px; background:#fff; padding:8px 10px; border-radius:8px; border:1px solid #dcfce7;"></div>
@@ -503,13 +500,11 @@
         </button>
       </div>
 
-      <!-- 写真なし・AIなしの手動メモ保存 -->
       <button type="button" class="btn btn-sub" style="margin-top:8px; font-size:0.88rem;" onclick="saveManualOnly()">
         血糖値・お薬メモだけ記録する
       </button>
     </div>
 
-    <!-- 記録履歴 -->
     <div class="card">
       <div class="card-title">
         <span>📖 この日の記録一覧</span>
@@ -565,6 +560,27 @@ function getLogs() {
 
 function saveLogs(logs) {
   localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs));
+}
+
+function callGemini(apiKey, model, payload) {
+  const cleanKey = apiKey.trim();
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  return fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': cleanKey
+    },
+    body: JSON.stringify(payload)
+  });
+}
+
+function formatFetchError(err) {
+  const msg = err && err.message ? err.message : String(err);
+  if (msg.includes('Load failed') || msg.includes('Failed to fetch') || msg.includes('NetworkError')) {
+    return `${msg}（通信がブロックまたは中断されました。広告/コンテンツブロッカーやVPN、回線状況を確認してください）`;
+  }
+  return msg;
 }
 
 function init() {
@@ -645,23 +661,18 @@ async function testApiKey() {
   resEl.style.color = 'var(--muted)';
   resEl.textContent = '接続確認中...';
   try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
-    const resp = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: 'こんにちは。一言だけ「接続成功です」と返してください。' }] }]
-      })
+    const resp = await callGemini(key, model, {
+      contents: [{ parts: [{ text: 'こんにちは。一言だけ「接続成功です」と返してください。' }] }]
     });
-    const data = await resp.json();
+    const data = await resp.json().catch(() => ({}));
     if (!resp.ok) {
-      throw new Error(data.error?.message || 'APIエラー');
+      throw new Error(data.error?.message || `HTTP ${resp.status}`);
     }
     resEl.style.color = 'var(--ok)';
     resEl.textContent = '✅ 接続成功！このまま保存して使えます。';
   } catch (err) {
     resEl.style.color = 'var(--danger)';
-    resEl.textContent = '❌ 接続できませんでした：' + err.message;
+    resEl.textContent = '❌ 接続できませんでした：' + formatFetchError(err);
   }
 }
 
@@ -803,22 +814,17 @@ ${ruleText}
       });
     }
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${s.model}:generateContent?key=${encodeURIComponent(s.apiKey)}`;
-    const resp = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts }],
-        generationConfig: {
-          temperature: 0.3,
-          responseMimeType: 'application/json'
-        }
-      })
+    const resp = await callGemini(s.apiKey, s.model, {
+      contents: [{ parts }],
+      generationConfig: {
+        temperature: 0.3,
+        responseMimeType: 'application/json'
+      }
     });
 
-    const data = await resp.json();
+    const data = await resp.json().catch(() => ({}));
     if (!resp.ok) {
-      throw new Error(data.error?.message || 'AI解析エラーが発生しました');
+      throw new Error(data.error?.message || `HTTP ${resp.status}`);
     }
 
     let rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
@@ -836,7 +842,7 @@ ${ruleText}
 
     document.getElementById('resultBox').classList.remove('hidden');
   } catch (err) {
-    alert('解析に失敗しました：' + err.message);
+    alert('解析に失敗しました：' + formatFetchError(err));
   } finally {
     btn.disabled = false;
     btn.innerHTML = '✨ AIで栄養計算＆アドバイスを見る';
