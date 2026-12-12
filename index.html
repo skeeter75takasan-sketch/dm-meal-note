@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>やさしい食事＆血糖ノート</title>
+<style>
+  :root {
+    --primary: #0f766e;
+    --primary-light: #ccfbf1;
+    --accent: #0284c7;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --danger: #dc2626;
+    --warn: #d97706;
+    --ok: #16a34a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 40px;
+  }
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+  .header-btn {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 14px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+  }
+  .card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0 0 10px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .badge {
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 700;
+  }
+  .badge-warn {
+    background: #fef3c7;
+    color: var(--warn);
+  }
+  label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: var(--text);
+  }
+  input[type="text"], input[type="password"], input[type="number"], input[type="date"], select, textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 1rem;
+    background: #fff;
+    color: var(--text);
+  }
+  textarea { resize: vertical; min-height: 76px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 13px 16px;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .btn:active { opacity: 0.8; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-outline {
+    background: #fff;
+    color: var(--primary);
+    border: 1.5px solid var(--primary);
+  }
+  .btn-sub {
+    background: #f1f5f9;
+    color: var(--text);
+    border: 1px solid #cbd5e1;
+  }
+  .btn-sm {
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    border-radius: 8px;
+    width: auto;
+  }
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .row-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .stat-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .stat-label { font-size: 0.75rem; color: var(--muted); }
+  .stat-val { font-size: 1.15rem; font-weight: 800; color: var(--primary); margin-top: 2px; }
+  .stat-sub { font-size: 0.72rem; color: var(--muted); }
+  .progress-wrap {
+    margin-top: 10px;
+  }
+  .progress-bar {
+    width: 100%;
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--primary);
+    width: 0%;
+    transition: width 0.3s;
+  }
+  .photo-area {
+    border: 2px dashed #94a3b8;
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+    background: #f8fafc;
+    cursor: pointer;
+  }
+  .photo-preview {
+    max-width: 100%;
+    max-height: 240px;
+    border-radius: 10px;
+    margin-top: 10px;
+    display: none;
+    object-fit: cover;
+  }
+  .advice-box {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 12px;
+  }
+  .advice-section { margin-bottom: 10px; }
+  .advice-section:last-child { margin-bottom: 0; }
+  .advice-heading {
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-bottom: 3px;
+  }
+  .h-plus { color: #0f766e; }
+  .h-minus { color: #b45309; }
+  .h-tip { color: #0369a1; }
+  .log-item {
+    border-top: 1px solid var(--border);
+    padding: 12px 0;
+  }
+  .log-item:first-child { border-top: none; padding-top: 0; }
+  .log-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .log-thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+  .pill {
+    display: inline-block;
+    font-size: 0.75rem;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #e2e8f0;
+    color: #334155;
+    margin-right: 4px;
+    margin-top: 4px;
+  }
+  .pill-med { background: #dbeafe; color: #1d4ed8; font-weight: 600; }
+  .pill-bg { background: #fef3c7; color: #92400e; font-weight: 600; }
+  .guide-step {
+    background: #f1f5f9;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.86rem;
+    margin-bottom: 10px;
+  }
+  .guide-step ol { margin: 6px 0 0 18px; padding: 0; }
+  .guide-step li { margin-bottom: 4px; }
+  .status-msg {
+    font-size: 0.85rem;
+    margin-top: 8px;
+    font-weight: 600;
+  }
+  .hidden { display: none !important; }
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .check-row input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--primary);
+  }
+  .spinner {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🥗 やさしい食事＆血糖ノート</h1>
+  <button class="header-btn" onclick="toggleSettings()">⚙️ 設定・指示</button>
+</header>
+
+<div class="container">
+
+  <!-- 初回または設定画面 -->
+  <div id="setupCard" class="card">
+    <div class="card-title">
+      <span>初期設定・医師からの指示</span>
+      <span id="setupBadge" class="badge badge-warn">未設定</span>
+    </div>
+
+    <div class="guide-step">
+      <strong>🔰 はじめての方へ（無料APIキーの準備・1回だけ）</strong>
+      <ol>
+        <li>自分のGoogleアカウントで <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> を開きます。</li>
+        <li>「APIキーを作成」を押して文字列をコピーします（※クレカ登録不要・無料枠で使えます）。</li>
+        <li>下の欄に貼り付けて「接続テスト」を押してください。</li>
+      </ol>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label for="apiKeyInput">1. 自分の Gemini APIキー</label>
+      <input type="password" id="apiKeyInput" placeholder="AIzaSy... を貼り付け">
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button type="button" class="btn btn-sub btn-sm" onclick="toggleKeyVisibility()">表示切替</button>
+        <button type="button" class="btn btn-accent btn-sm" onclick="testApiKey()">🔌 接続テスト</button>
+      </div>
+      <div id="testResult" class="status-msg"></div>
+    </div>
+
+    <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;">
+
+    <div style="margin-bottom:12px;">
+      <label for="hasDoctorRule">2. 主治医や栄養士からの個別指示はありますか？</label>
+      <select id="hasDoctorRule" onchange="onRuleSelectChange()">
+        <option value="no">いいえ（一般的な糖尿病食事療法の目安を使う）</option>
+        <option value="yes">はい（指示内容を入力・修正する）</option>
+      </select>
+    </div>
+
+    <div id="defaultRuleInfo" class="guide-step" style="background:#f0fdfa; border:1px solid #99f6e4;">
+      <strong>📋 現在のデフォルト目安（一般値）</strong><br>
+      ・1日の目標カロリー：<span id="dispDefaultKcal">1600</span> kcal<br>
+      ・1日の糖質目安：<span id="dispDefaultCarb">150</span> g（1食あたり40〜60g目安）<br>
+      ・基本方針：野菜・海藻・きのこ（食物繊維）から先に食べ、タンパク質を適量とり、塩分・脂質・甘い飲み物を控える。
+    </div>
+
+    <div id="customRuleArea" class="hidden" style="margin-bottom:12px;">
+      <div class="row-2" style="margin-bottom:10px;">
+        <div>
+          <label for="targetKcal">1日の目標カロリー (kcal)</label>
+          <input type="number" id="targetKcal" value="1600" step="50">
+        </div>
+        <div>
+          <label for="targetCarb">1日の糖質上限目安 (g)</label>
+          <input type="number" id="targetCarb" value="150" step="10">
+        </div>
+      </div>
+      <label for="customInstruction">指示内容（自由記入・いつでも修正可能）</label>
+      <textarea id="customInstruction" placeholder="例：1食の糖質は40gまで。塩分は1日6g未満。夕食のご飯は軽く1杯（100g）。腎臓の数値のためタンパク質は控えめに。"></textarea>
+    </div>
+
+    <details style="margin-bottom:12px; font-size:0.85rem; color:var(--muted);">
+      <summary style="cursor:pointer;">詳細設定（AIモデル変更）</summary>
+      <div style="margin-top:8px;">
+        <label for="modelSelect">使用モデル（無料枠対応）</label>
+        <select id="modelSelect">
+          <option value="gemini-2.5-flash">gemini-2.5-flash（推奨・高精度）</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite（高速・軽量）</option>
+        </select>
+      </div>
+    </details>
+
+    <button type="button" class="btn btn-primary" onclick="saveSettings()">✅ この内容で保存して始める</button>
+  </div>
+
+  <!-- 現在の指示バナー -->
+  <div id="activeRuleBanner" class="card hidden" style="padding:12px 14px; background:#f0fdfa; border-color:#99f6e4;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <div style="font-size:0.84rem;">
+        <strong>適用中の指示：</strong><span id="bannerRuleText">一般目安（1600kcal / 糖質150g）</span>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="toggleSettings(true)">修正</button>
+    </div>
+  </div>
+
+  <!-- 1日のサマリー -->
+  <div id="mainApp" class="hidden">
+    <div class="card">
+      <div class="card-title">
+        <span>📊 今日の食事バランス</span>
+        <input type="date" id="selectedDate" style="width:auto; padding:5px 8px; font-size:0.85rem;" onchange="renderLogs()">
+      </div>
+      <div class="row-3">
+        <div class="stat-box">
+          <div class="stat-label">カロリー</div>
+          <div class="stat-val" id="sumKcal">0</div>
+          <div class="stat-sub" id="goalKcalLabel">/ 1600 kcal</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">糖質</div>
+          <div class="stat-val" id="sumCarb">0g</div>
+          <div class="stat-sub" id="goalCarbLabel">/ 150g</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">食物繊維 / 塩分</div>
+          <div class="stat-val" style="font-size:0.95rem;" id="sumFiberSalt">0g / 0g</div>
+          <div class="stat-sub">目安 20g+ / 6g未満</div>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--muted); margin-bottom:3px;">
+          <span>1日の糖質目安に対する割合</span>
+          <span id="carbPctText">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div id="carbProgress" class="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 食事記録・AI解析フォーム -->
+    <div class="card">
+      <div class="card-title">
+        <span>📷 食事を撮ってAI計算</span>
+        <span class="badge">無料枠対応</span>
+      </div>
+
+      <div class="row-2" style="margin-bottom:10px;">
+        <div>
+          <label for="mealType">食事のタイミング</label>
+          <select id="mealType">
+            <option value="朝食">朝食</option>
+            <option value="昼食">昼食</option>
+            <option value="夕食">夕食</option>
+            <option value="間食">間食・飲み物</option>
+          </select>
+        </div>
+        <div>
+          <label for="bgTiming">血糖値タイミング</label>
+          <select id="bgTiming">
+            <option value="">記録しない</option>
+            <option value="食前">食前</option>
+            <option value="食後2時間">食後2時間</option>
+            <option value="起床時">起床時</option>
+            <option value="就寝前">就寝前</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-2" style="margin-bottom:10px;">
+        <div>
+          <label for="bgValue">血糖値 (mg/dL・任意)</label>
+          <input type="number" id="bgValue" placeholder="例: 118" inputmode="numeric">
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <label class="check-row" style="margin:0;">
+            <input type="checkbox" id="medTaken">
+            <span style="font-size:0.88rem;">💊 お薬・インスリン済</span>
+          </label>
+        </div>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label>食事の写真（または料理名のメモ）</label>
+        <div class="photo-area" onclick="document.getElementById('photoInput').click()">
+          <div id="photoPlaceholder">
+            <div style="font-size:1.6rem;">📸</div>
+            <div style="font-weight:700; font-size:0.95rem;">タップして写真を撮る / 選ぶ</div>
+            <div style="font-size:0.78rem; color:var(--muted);">写真なしでも下のメモ欄から計算できます</div>
+          </div>
+          <img id="photoPreview" class="photo-preview" alt="食事プレビュー">
+        </div>
+        <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="handlePhotoSelect(event)">
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <label for="mealMemo">補足メモ（ご飯の量・飲み物・体調など）</label>
+        <input type="text" id="mealMemo" placeholder="例：ご飯は半分残した、無糖のお茶、少し散歩した">
+      </div>
+
+      <button type="button" id="analyzeBtn" class="btn btn-primary" onclick="analyzeMeal()">
+        ✨ AIで栄養計算＆アドバイスを見る
+      </button>
+
+      <!-- AI解析結果プレビュー -->
+      <div id="resultBox" class="advice-box hidden">
+        <div style="font-weight:800; font-size:1rem; margin-bottom:6px;" id="resTitle">解析結果</div>
+        <div id="resNutrients" style="font-size:0.88rem; margin-bottom:10px; background:#fff; padding:8px 10px; border-radius:8px; border:1px solid #dcfce7;"></div>
+        <div class="advice-section">
+          <div class="advice-heading h-plus">➕ 補いたい栄養・食材（足りないもの）</div>
+          <div id="resAdd" style="font-size:0.9rem;"></div>
+        </div>
+        <div class="advice-section">
+          <div class="advice-heading h-minus">➖ 控えめにしたいもの（減らすと良いもの）</div>
+          <div id="resReduce" style="font-size:0.9rem;"></div>
+        </div>
+        <div class="advice-section">
+          <div class="advice-heading h-tip">💡 食べ方・次の食事のワンポイント</div>
+          <div id="resTip" style="font-size:0.9rem;"></div>
+        </div>
+        <button type="button" class="btn btn-accent" style="margin-top:10px;" onclick="saveCurrentRecord()">
+          📝 この内容で記録を保存する
+        </button>
+      </div>
+
+      <!-- 写真なし・AIなしの手動メモ保存 -->
+      <button type="button" class="btn btn-sub" style="margin-top:8px; font-size:0.88rem;" onclick="saveManualOnly()">
+        血糖値・お薬メモだけ記録する
+      </button>
+    </div>
+
+    <!-- 記録履歴 -->
+    <div class="card">
+      <div class="card-title">
+        <span>📖 この日の記録一覧</span>
+        <button class="btn btn-sub btn-sm" onclick="exportSummaryText()">📋 医師に見せる用コピー</button>
+      </div>
+      <div id="logList">
+        <div style="color:var(--muted); font-size:0.9rem;">まだ記録がありません。</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const STORAGE_KEY_SETTINGS = 'dm_care_settings_v1';
+const STORAGE_KEY_LOGS = 'dm_care_logs_v1';
+
+let currentImageBase64 = null;
+let currentThumbBase64 = null;
+let latestAnalysis = null;
+
+const defaultSettings = {
+  apiKey: '',
+  hasDoctorRule: 'no',
+  targetKcal: 1600,
+  targetCarb: 150,
+  customInstruction: '',
+  model: 'gemini-2.5-flash'
+};
+
+function getSettings() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_SETTINGS);
+    return raw ? { ...defaultSettings, ...JSON.parse(raw) } : { ...defaultSettings };
+  } catch (e) {
+    return { ...defaultSettings };
+  }
+}
+
+function getLogs() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_LOGS);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveLogs(logs) {
+  localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs));
+}
+
+function init() {
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth() + 1).padStart(2, '0');
+  const dd = String(today.getDate()).padStart(2, '0');
+  document.getElementById('selectedDate').value = `${yyyy}-${mm}-${dd}`;
+
+  // 時間帯から食事タイミングを自動選択
+  const hour = today.getHours();
+  const mealSel = document.getElementById('mealType');
+  if (hour >= 5 && hour < 10) mealSel.value = '朝食';
+  else if (hour >= 10 && hour < 15) mealSel.value = '昼食';
+  else if (hour >= 17 && hour < 22) mealSel.value = '夕食';
+  else mealSel.value = '間食';
+
+  const s = getSettings();
+  document.getElementById('apiKeyInput').value = s.apiKey;
+  document.getElementById('hasDoctorRule').value = s.hasDoctorRule;
+  document.getElementById('targetKcal').value = s.targetKcal;
+  document.getElementById('targetCarb').value = s.targetCarb;
+  document.getElementById('customInstruction').value = s.customInstruction;
+  document.getElementById('modelSelect').value = s.model;
+  onRuleSelectChange();
+
+  if (s.apiKey) {
+    document.getElementById('setupCard').classList.add('hidden');
+    document.getElementById('activeRuleBanner').classList.remove('hidden');
+    document.getElementById('mainApp').classList.remove('hidden');
+    updateRuleDisplay(s);
+  }
+  renderLogs();
+}
+
+function onRuleSelectChange() {
+  const val = document.getElementById('hasDoctorRule').value;
+  const customArea = document.getElementById('customRuleArea');
+  const defaultInfo = document.getElementById('defaultRuleInfo');
+  if (val === 'yes') {
+    customArea.classList.remove('hidden');
+    defaultInfo.classList.add('hidden');
+  } else {
+    customArea.classList.add('hidden');
+    defaultInfo.classList.remove('hidden');
+  }
+}
+
+function toggleKeyVisibility() {
+  const inp = document.getElementById('apiKeyInput');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+function toggleSettings(forceOpen = null) {
+  const setup = document.getElementById('setupCard');
+  const main = document.getElementById('mainApp');
+  const banner = document.getElementById('activeRuleBanner');
+  const shouldOpen = forceOpen !== null ? forceOpen : setup.classList.contains('hidden');
+  if (shouldOpen) {
+    setup.classList.remove('hidden');
+    main.classList.add('hidden');
+    banner.classList.add('hidden');
+  } else {
+    setup.classList.add('hidden');
+    main.classList.remove('hidden');
+    banner.classList.remove('hidden');
+  }
+}
+
+async function testApiKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  const model = document.getElementById('modelSelect').value;
+  const resEl = document.getElementById('testResult');
+  if (!key) {
+    resEl.style.color = 'var(--danger)';
+    resEl.textContent = '⚠️ 先にAPIキーを貼り付けてください。';
+    return;
+  }
+  resEl.style.color = 'var(--muted)';
+  resEl.textContent = '接続確認中...';
+  try {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: 'こんにちは。一言だけ「接続成功です」と返してください。' }] }]
+      })
+    });
+    const data = await resp.json();
+    if (!resp.ok) {
+      throw new Error(data.error?.message || 'APIエラー');
+    }
+    resEl.style.color = 'var(--ok)';
+    resEl.textContent = '✅ 接続成功！このまま保存して使えます。';
+  } catch (err) {
+    resEl.style.color = 'var(--danger)';
+    resEl.textContent = '❌ 接続できませんでした：' + err.message;
+  }
+}
+
+function saveSettings() {
+  const apiKey = document.getElementById('apiKeyInput').value.trim();
+  if (!apiKey) {
+    alert('Gemini APIキーを入力してください。');
+    return;
+  }
+  const hasDoctorRule = document.getElementById('hasDoctorRule').value;
+  const targetKcal = Number(document.getElementById('targetKcal').value) || 1600;
+  const targetCarb = Number(document.getElementById('targetCarb').value) || 150;
+  const customInstruction = document.getElementById('customInstruction').value.trim();
+  const model = document.getElementById('modelSelect').value;
+
+  const settings = {
+    apiKey,
+    hasDoctorRule,
+    targetKcal: hasDoctorRule === 'yes' ? targetKcal : 1600,
+    targetCarb: hasDoctorRule === 'yes' ? targetCarb : 150,
+    customInstruction: hasDoctorRule === 'yes' ? customInstruction : '',
+    model
+  };
+  localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+  updateRuleDisplay(settings);
+  toggleSettings(false);
+  renderLogs();
+}
+
+function updateRuleDisplay(s) {
+  document.getElementById('setupBadge').textContent = '設定済';
+  document.getElementById('setupBadge').classList.remove('badge-warn');
+  document.getElementById('goalKcalLabel').textContent = `/ ${s.targetKcal} kcal`;
+  document.getElementById('goalCarbLabel').textContent = `/ ${s.targetCarb}g`;
+  if (s.hasDoctorRule === 'yes' && s.customInstruction) {
+    document.getElementById('bannerRuleText').textContent = `個別指示あり（${s.targetKcal}kcal / 糖質${s.targetCarb}g：${s.customInstruction.slice(0, 28)}${s.customInstruction.length > 28 ? '…' : ''}）`;
+  } else if (s.hasDoctorRule === 'yes') {
+    document.getElementById('bannerRuleText').textContent = `個別目標（1日 ${s.targetKcal}kcal / 糖質 ${s.targetCarb}g）`;
+  } else {
+    document.getElementById('bannerRuleText').textContent = `一般目安（1日 1600kcal / 糖質 150g）`;
+  }
+}
+
+function handlePhotoSelect(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      // AI送信用の圧縮画像（長辺800px）
+      currentImageBase64 = resizeImage(img, 800, 0.78);
+      // 履歴保存用の軽量サムネイル（長辺240px）
+      currentThumbBase64 = resizeImage(img, 240, 0.65);
+
+      const prev = document.getElementById('photoPreview');
+      prev.src = currentImageBase64;
+      prev.style.display = 'inline-block';
+      document.getElementById('photoPlaceholder').style.display = 'none';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function resizeImage(img, maxDim, quality) {
+  let w = img.width;
+  let h = img.height;
+  if (w > maxDim || h > maxDim) {
+    if (w > h) {
+      h = Math.round((h * maxDim) / w);
+      w = maxDim;
+    } else {
+      w = Math.round((w * maxDim) / h);
+      h = maxDim;
+    }
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0, w, h);
+  return canvas.toDataURL('image/jpeg', quality);
+}
+
+async function analyzeMeal() {
+  const s = getSettings();
+  if (!s.apiKey) {
+    alert('先に設定画面でAPIキーを登録してください。');
+    toggleSettings(true);
+    return;
+  }
+  const memo = document.getElementById('mealMemo').value.trim();
+  if (!currentImageBase64 && !memo) {
+    alert('食事の写真を撮るか、補足メモに料理名を入力してください。');
+    return;
+  }
+
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> AIが栄養とバランスを計算中...';
+
+  const mealType = document.getElementById('mealType').value;
+  const bgTiming = document.getElementById('bgTiming').value;
+  const bgValue = document.getElementById('bgValue').value;
+  const ruleText = (s.hasDoctorRule === 'yes' && s.customInstruction)
+    ? `【医師・栄養士からの個別指示】${s.customInstruction}（1日目標: ${s.targetKcal}kcal、糖質上限目安: ${s.targetCarb}g）`
+    : `【一般的な糖尿病食事療法の目安】1日目標: ${s.targetKcal}kcal、1日の糖質目安: ${s.targetCarb}g（1食あたり40〜60g程度、食物繊維・野菜・タンパク質を適切にとり、塩分や糖質の重ね食いを控える）`;
+
+  const prompt = `あなたは糖尿病患者に寄り添う優しい管理栄養士アシスタントです。
+以下の食事（写真およびメモ）から栄養素を推定し、患者さんのルールに合わせて具体的なアドバイスをJSON形式のみで返してください。
+
+${ruleText}
+食事区分: ${mealType}
+補足メモ: ${memo || 'なし'}
+血糖値記録: ${bgValue ? `${bgTiming} ${bgValue} mg/dL` : 'なし'}
+
+必ず以下のJSON構造のみを出力し、前後に説明文やマークダウン記号を入れないでください。
+{
+  "dishName": "料理名（簡潔に）",
+  "kcal": 数値(整数),
+  "carb": 数値(小数第1位まで),
+  "fiber": 数値(小数第1位まで),
+  "protein": 数値(小数第1位まで),
+  "fat": 数値(小数第1位まで),
+  "salt": 数値(小数第1位まで),
+  "addAdvice": "何が足りていないか、次に補うと良い食材や栄養素（2〜3文で優しく具体的に）",
+  "reduceAdvice": "何を減らした方が良いか、注意すべき点（問題なければその旨を褒める）",
+  "eatingTip": "食べ順や次の食事での調整ワンポイント（1〜2文）"
+}`;
+
+  try {
+    const parts = [{ text: prompt }];
+    if (currentImageBase64) {
+      const base64Data = currentImageBase64.split(',')[1];
+      parts.push({
+        inline_data: {
+          mime_type: 'image/jpeg',
+          data: base64Data
+        }
+      });
+    }
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${s.model}:generateContent?key=${encodeURIComponent(s.apiKey)}`;
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts }],
+        generationConfig: {
+          temperature: 0.3,
+          responseMimeType: 'application/json'
+        }
+      })
+    });
+
+    const data = await resp.json();
+    if (!resp.ok) {
+      throw new Error(data.error?.message || 'AI解析エラーが発生しました');
+    }
+
+    let rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    rawText = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+    const parsed = JSON.parse(rawText);
+
+    latestAnalysis = parsed;
+    document.getElementById('resTitle').textContent = `🍽️ ${parsed.dishName || '食事解析結果'}`;
+    document.getElementById('resNutrients').innerHTML =
+      `<strong>エネルギー：</strong>${parsed.kcal} kcal ／ <strong>糖質：</strong><span style="color:#b45309;font-weight:800;">${parsed.carb} g</span><br>` +
+      `食物繊維：${parsed.fiber} g ／ タンパク質：${parsed.protein} g ／ 脂質：${parsed.fat} g ／ 塩分：${parsed.salt} g`;
+    document.getElementById('resAdd').textContent = parsed.addAdvice || '特になし';
+    document.getElementById('resReduce').textContent = parsed.reduceAdvice || 'バランス良好です';
+    document.getElementById('resTip').textContent = parsed.eatingTip || '';
+
+    document.getElementById('resultBox').classList.remove('hidden');
+  } catch (err) {
+    alert('解析に失敗しました：' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '✨ AIで栄養計算＆アドバイスを見る';
+  }
+}
+
+function saveCurrentRecord() {
+  if (!latestAnalysis) return;
+  const date = document.getElementById('selectedDate').value;
+  const nowTime = new Date().toTimeString().slice(0, 5);
+  const record = {
+    id: Date.now(),
+    date,
+    time: nowTime,
+    mealType: document.getElementById('mealType').value,
+    bgTiming: document.getElementById('bgTiming').value,
+    bgValue: document.getElementById('bgValue').value ? Number(document.getElementById('bgValue').value) : null,
+    medTaken: document.getElementById('medTaken').checked,
+    memo: document.getElementById('mealMemo').value.trim(),
+    thumb: currentThumbBase64,
+    dishName: latestAnalysis.dishName,
+    kcal: Number(latestAnalysis.kcal) || 0,
+    carb: Number(latestAnalysis.carb) || 0,
+    fiber: Number(latestAnalysis.fiber) || 0,
+    protein: Number(latestAnalysis.protein) || 0,
+    fat: Number(latestAnalysis.fat) || 0,
+    salt: Number(latestAnalysis.salt) || 0,
+    addAdvice: latestAnalysis.addAdvice,
+    reduceAdvice: latestAnalysis.reduceAdvice,
+    eatingTip: latestAnalysis.eatingTip
+  };
+
+  const logs = getLogs();
+  logs.unshift(record);
+  saveLogs(logs);
+  resetForm();
+  renderLogs();
+  alert('記録を保存しました！');
+}
+
+function saveManualOnly() {
+  const bgTiming = document.getElementById('bgTiming').value;
+  const bgValue = document.getElementById('bgValue').value;
+  const medTaken = document.getElementById('medTaken').checked;
+  const memo = document.getElementById('mealMemo').value.trim();
+
+  if (!bgValue && !medTaken && !memo) {
+    alert('血糖値・お薬チェック・メモのいずれかを入力してください。');
+    return;
+  }
+
+  const date = document.getElementById('selectedDate').value;
+  const nowTime = new Date().toTimeString().slice(0, 5);
+  const record = {
+    id: Date.now(),
+    date,
+    time: nowTime,
+    mealType: document.getElementById('mealType').value,
+    bgTiming,
+    bgValue: bgValue ? Number(bgValue) : null,
+    medTaken,
+    memo,
+    thumb: null,
+    dishName: '血糖・お薬メモ',
+    kcal: 0,
+    carb: 0,
+    fiber: 0,
+    protein: 0,
+    fat: 0,
+    salt: 0,
+    addAdvice: '',
+    reduceAdvice: '',
+    eatingTip: ''
+  };
+
+  const logs = getLogs();
+  logs.unshift(record);
+  saveLogs(logs);
+  resetForm();
+  renderLogs();
+  alert('メモを記録しました！');
+}
+
+function resetForm() {
+  currentImageBase64 = null;
+  currentThumbBase64 = null;
+  latestAnalysis = null;
+  document.getElementById('photoInput').value = '';
+  document.getElementById('photoPreview').style.display = 'none';
+  document.getElementById('photoPlaceholder').style.display = 'block';
+  document.getElementById('mealMemo').value = '';
+  document.getElementById('bgValue').value = '';
+  document.getElementById('medTaken').checked = false;
+  document.getElementById('resultBox').classList.add('hidden');
+}
+
+function deleteLog(id) {
+  if (!confirm('この記録を削除しますか？')) return;
+  const logs = getLogs().filter(item => item.id !== id);
+  saveLogs(logs);
+  renderLogs();
+}
+
+function renderLogs() {
+  const date = document.getElementById('selectedDate').value;
+  const s = getSettings();
+  const logs = getLogs().filter(item => item.date === date);
+
+  let totalKcal = 0, totalCarb = 0, totalFiber = 0, totalSalt = 0;
+  logs.forEach(item => {
+    totalKcal += item.kcal || 0;
+    totalCarb += item.carb || 0;
+    totalFiber += item.fiber || 0;
+    totalSalt += item.salt || 0;
+  });
+
+  document.getElementById('sumKcal').textContent = Math.round(totalKcal);
+  document.getElementById('sumCarb').textContent = `${totalCarb.toFixed(1)}g`;
+  document.getElementById('sumFiberSalt').textContent = `${totalFiber.toFixed(1)}g / ${totalSalt.toFixed(1)}g`;
+
+  const pct = Math.min(100, Math.round((totalCarb / (s.targetCarb || 150)) * 100));
+  const bar = document.getElementById('carbProgress');
+  bar.style.width = `${pct}%`;
+  bar.style.background = totalCarb > s.targetCarb ? 'var(--danger)' : 'var(--primary)';
+  document.getElementById('carbPctText').textContent = `${pct}% (${totalCarb.toFixed(1)} / ${s.targetCarb}g)`;
+
+  const listEl = document.getElementById('logList');
+  if (logs.length === 0) {
+    listEl.innerHTML = '<div style="color:var(--muted); font-size:0.9rem;">この日の記録はまだありません。</div>';
+    return;
+  }
+
+  listEl.innerHTML = logs.map(item => `
+    <div class="log-item">
+      <div class="log-header">
+        <div style="flex:1;">
+          <div style="font-size:0.78rem; color:var(--muted);">${item.time} ・ ${item.mealType}</div>
+          <div style="font-weight:700; font-size:0.98rem;">${escapeHtml(item.dishName)}</div>
+          <div>
+            ${item.kcal > 0 ? `<span class="pill">${item.kcal} kcal</span><span class="pill">糖質 ${item.carb}g</span><span class="pill">繊維 ${item.fiber}g</span><span class="pill">塩分 ${item.salt}g</span>` : ''}
+            ${item.bgValue ? `<span class="pill pill-bg">🩸 ${escapeHtml(item.bgTiming || '血糖')} ${item.bgValue}</span>` : ''}
+            ${item.medTaken ? `<span class="pill pill-med">💊 服薬済</span>` : ''}
+          </div>
+          ${item.memo ? `<div style="font-size:0.83rem; color:var(--muted); margin-top:4px;">メモ: ${escapeHtml(item.memo)}</div>` : ''}
+          ${item.addAdvice ? `<div style="font-size:0.82rem; color:#0f766e; margin-top:5px;">➕ ${escapeHtml(item.addAdvice)}</div>` : ''}
+          ${item.reduceAdvice ? `<div style="font-size:0.82rem; color:#b45309; margin-top:3px;">➖ ${escapeHtml(item.reduceAdvice)}</div>` : ''}
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+          ${item.thumb ? `<img src="${item.thumb}" class="log-thumb" alt="食事写真">` : ''}
+          <button class="btn btn-sub btn-sm" style="padding:4px 8px; font-size:0.75rem;" onclick="deleteLog(${item.id})">削除</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function exportSummaryText() {
+  const date = document.getElementById('selectedDate').value;
+  const logs = getLogs().filter(item => item.date === date);
+  if (logs.length === 0) {
+    alert('この日の記録がありません。');
+    return;
+  }
+  let lines = [`【食事・血糖記録 ${date}】`];
+  logs.slice().reverse().forEach(item => {
+    let line = `・${item.time} [${item.mealType}] ${item.dishName}`;
+    if (item.kcal > 0) line += `（${item.kcal}kcal / 糖質${item.carb}g / 塩分${item.salt}g）`;
+    if (item.bgValue) line += ` [血糖(${item.bgTiming || ''}): ${item.bgValue}mg/dL]`;
+    if (item.medTaken) line += ` [服薬済]`;
+    if (item.memo) line += ` メモ:${item.memo}`;
+    lines.push(line);
+  });
+  const text = lines.join('\n');
+  navigator.clipboard.writeText(text).then(() => {
+    alert('診察やLINE共有用のテキストをコピーしました！');
+  }).catch(() => {
+    prompt('以下をコピーしてください：', text);
+  });
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+init();
+</script>
+</body>
+</html>
