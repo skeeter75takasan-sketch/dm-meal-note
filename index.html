@@ -119,6 +119,7 @@
     font-size: 1rem;
     font-weight: 700;
     cursor: pointer;
+    text-decoration: none;
     transition: opacity 0.15s;
   }
   .btn:active { opacity: 0.8; }
@@ -241,15 +242,15 @@
   .guide-step {
     background: #f1f5f9;
     border-radius: 10px;
-    padding: 11px 12px;
+    padding: 12px;
     font-size: 0.86rem;
     margin-bottom: 12px;
   }
   .guide-step ol { margin: 6px 0 0 18px; padding: 0; }
   .guide-step li { margin-bottom: 5px; }
   .guide-note {
-    margin-top: 6px;
-    padding-top: 6px;
+    margin-top: 8px;
+    padding-top: 8px;
     border-top: 1px dashed #cbd5e1;
     font-size: 0.8rem;
     color: #334155;
@@ -305,11 +306,15 @@
 
     <div class="guide-step">
       <strong>🔰 はじめての方へ（無料APIキーの準備・最初だけ1回）</strong>
+      <div style="margin:8px 0;">
+        <a href="./guide.html" target="_blank" rel="noopener" class="btn btn-outline" style="padding:9px 12px; font-size:0.88rem; background:#fff;">
+          📘 詳しい取得ガイド・PDF保存ページを開く（別タブ）
+        </a>
+      </div>
       <ol>
         <li>自分のGoogleアカウントで <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> を開きます。</li>
-        <li>「Google AI Studio へようこそ。」と英語の画面が出たら、一番下の黒いボタン<strong>「Get started →」</strong>を押します。</li>
-        <li>利用目的の画面で<strong>「Get started with the Gemini API」</strong>を選び<strong>「続行 →」</strong>を押します。</li>
-        <li><strong>「+ API キーを作成」</strong>を押します。プロジェクトがない場合は「No Cloud Projects Available」から<strong>「+ プロジェクトを作成」</strong>（またはGoogle Cloud Consoleで事前作成してインポート）し、発行されたキーをコピーします。</li>
+        <li>「Get started →」→「Get started with the Gemini API」→「続行 →」と進みます。</li>
+        <li><strong>「+ API キーを作成」</strong>を押し、プロジェクトを作成（エラー時はGoogle Cloud Consoleで事前作成してインポート）し、発行されたキーをコピーします。</li>
         <li>下の欄に貼り付けて<strong>「🔌 接続テスト」</strong>を押してください。</li>
       </ol>
       <div class="guide-note">
