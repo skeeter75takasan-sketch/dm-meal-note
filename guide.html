@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>無料 Gemini APIキー 取得ガイド｜やさしい食事＆血糖ノート</title>
+<style>
+  :root {
+    --primary: #0f766e;
+    --primary-light: #f0fdfa;
+    --accent: #0284c7;
+    --warn-bg: #fffbeb;
+    --warn-border: #f59e0b;
+    --danger-bg: #fef2f2;
+    --danger-border: #ef4444;
+    --text: #1e293b;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --bg: #f8fafc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+  }
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 16px 18px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+  .btn-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-light {
+    background: #fff;
+    color: var(--primary);
+  }
+  .btn-outline {
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.65);
+  }
+  .wrap {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 18px 14px 60px;
+  }
+  .card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+  }
+  .step-badge {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .step-badge-alt {
+    background: #b45309;
+  }
+  h2 {
+    margin: 0 0 10px;
+    font-size: 1.08rem;
+  }
+  ol, ul {
+    margin: 0;
+    padding-left: 20px;
+  }
+  li {
+    margin-bottom: 6px;
+  }
+  .callout-warn {
+    background: var(--warn-bg);
+    border-left: 4px solid var(--warn-border);
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin: 12px 0 0;
+    font-size: 0.9rem;
+  }
+  .callout-ok {
+    background: var(--primary-light);
+    border-left: 4px solid var(--primary);
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin: 12px 0 0;
+    font-size: 0.9rem;
+  }
+  .callout-danger {
+    background: var(--danger-bg);
+    border-left: 4px solid var(--danger-border);
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin: 12px 0 0;
+    font-size: 0.9rem;
+    color: #991b1b;
+  }
+  .shot-box {
+    margin-top: 12px;
+    text-align: center;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .shot-box img {
+    max-width: 100%;
+    max-height: 460px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+  }
+  .shot-caption {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .pdf-tip {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    color: #1e40af;
+    margin-bottom: 14px;
+  }
+  code {
+    background: #f1f5f9;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.88em;
+  }
+  @media print {
+    header, .no-print { display: none !important; }
+    body { background: #fff; font-size: 11pt; }
+    .wrap { max-width: 100%; padding: 0; }
+    .card { break-inside: avoid; box-shadow: none; border: 1px solid #94a3b8; margin-bottom: 12px; padding: 14px; }
+    .shot-box img { max-height: 300px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📘 無料 Gemini APIキー 取得ガイド</h1>
+  <div class="btn-group no-print">
+    <button class="btn btn-light" onclick="window.print()">📄 PDF保存 / 印刷</button>
+    <a class="btn btn-outline" href="./index.html">🥗 アプリに戻る</a>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="pdf-tip no-print">
+    💡 <strong>PDFとして保存してLINEや紙で配る方法：</strong>上の「📄 PDF保存 / 印刷」を押し、iPhoneなら印刷プレビュー画面を<strong>2本指でピンチアウト（拡大）</strong>して右上の共有ボタンから「ファイルに保存」を選んでください。
+  </div>
+
+  <div class="card">
+    <span class="step-badge">はじめに（所要時間：約3分）</span>
+    <h2>このガイドについて</h2>
+    <p style="margin:0;">「やさしい食事＆血糖ノート」でAIの栄養計算を使うための<strong>無料APIキー</strong>を取得する手順です。<strong>クレジットカードの登録は一切不要</strong>で、ずっと無料枠のまま利用できます。</p>
+    <div class="callout-ok">
+      <strong>📱 アプリ本体のURL：</strong><br>
+      <code>https://skeeter75takasan-sketch.github.io/dm-meal-note/</code><br>
+      ※ iPhoneではSafariやChromeで開き、共有ボタンから<strong>「ホーム画面に追加」</strong>するとアプリのように使えます。
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="step-badge">ステップ 1</span>
+    <h2>Google AI Studio を開いてキー作成画面へ進む</h2>
+    <ol>
+      <li>自分の Google アカウントで <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio（aistudio.google.com/apikey）</a> を開きます。</li>
+      <li>「Google AI Studio へようこそ。」と表示されたら、一番下の黒いボタン<strong>「Get started →」</strong>をタップします。</li>
+      <li>次の画面で<strong>「Get started with the Gemini API」</strong>を選び、<strong>「続行 →」</strong>をタップします。</li>
+      <li>「新しいキーを作成する」画面でプロジェクト選択欄を開き、<strong>「+ プロジェクトを作成」</strong>を押して適当な名前（例：<code>meal-note</code>）で作成します。</li>
+    </ol>
+    <div class="callout-warn">
+      <strong>⚠️ ここで「Failed to create project. The request is suspicious.」と赤字エラーが出た場合</strong><br>
+      Google AI Studio 画面内での直接作成がブロックされています。何度押しても同じエラーになるため、<strong>次の「ステップ 2」の方法で先にプロジェクトを作れば確実に通過できます。</strong>（エラーが出ずに作れた人はステップ 3 へ進んでください）
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="step-badge step-badge-alt">ステップ 2（エラーが出た場合の回避手順）</span>
+    <h2>Google Cloud Console で先にプロジェクトを作る</h2>
+    <ol>
+      <li>ブラウザで <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console（console.cloud.google.com）</a> を開き、同じ Google アカウントでログインします。</li>
+      <li><strong>「$300分の無料クレジット」や「無料トライアルを試す」の案内が出ても、絶対に押さなくて大丈夫です。</strong>「閉じる」を押すか、そのまま無視して進みます。</li>
+      <li>画面左上の<strong>「≡」</strong>（三本線メニュー）をタップし、一番上の<strong>「プロジェクトの選択」</strong>をタップします。</li>
+      <li>開いた画面の右上にある<strong>「新しいプロジェクト」</strong>をタップします。</li>
+      <li>プロジェクト名に <code>meal-note</code> と入力し、青い<strong>「作成」</strong>ボタンをタップします。</li>
+      <li>右上の通知マーク（ベルのアイコン）に緑色の丸で<strong>「1」</strong>と出たらプロジェクト作成完了です。</li>
+    </ol>
+    <div class="shot-box" id="shotBoxCloud">
+      <img src="./images/step-cloud.png" alt="Google Cloud Consoleでのプロジェクト作成画面" onload="this.parentElement.style.display='block'" onerror="this.parentElement.style.display='none'">
+      <div class="shot-caption">▲ Google Cloud Console：トライアル案内は無視して「≡」→「プロジェクトの選択」→「新しいプロジェクト」から作成します</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="step-badge">ステップ 3</span>
+    <h2>AI Studio にインポートして APIキー をコピーする</h2>
+    <ol>
+      <li>ブラウザのタブ一覧から、最初の <strong>Google AI Studio（<code>aistudio.google.com</code>）</strong> の画面に戻ります。</li>
+      <li>プロジェクト選択欄を開き、<strong>「プロジェクトをインポート」</strong>をタップします。</li>
+      <li>一覧に出てくる <strong><code>meal-note</code></strong> を選択し、<strong>「キーを作成」</strong>をタップします。</li>
+      <li>発行された APIキー（<code>AIza...</code> または <code>AQ...</code> で始まる文字列）の右横にある<strong>コピーアイコン（四角が2つ重なったマーク）</strong>をタップしてコピーします。</li>
+    </ol>
+    <div class="shot-box" id="shotBoxKey">
+      <img src="./images/step-key.png" alt="APIキーのコピー画面" onload="this.parentElement.style.display='block'" onerror="this.parentElement.style.display='none'">
+      <div class="shot-caption">▲ 発行されたAPIキーの右横にあるコピーアイコンをタップしてコピーします</div>
+    </div>
+    <div class="callout-danger">
+      <strong>🔒 大切なお知らせ：</strong>発行された APIキー はあなた専用の鍵です。他の人に教えたり、SNS等にスクリーンショットを載せたりしないようご注意ください。
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="step-badge">ステップ 4</span>
+    <h2>アプリに貼り付けて「接続テスト」→「保存して始める」</h2>
+    <ol>
+      <li><a href="./index.html">やさしい食事＆血糖ノート</a> の画面に戻ります。</li>
+      <li><strong>「1. 自分の Gemini APIキー」</strong>の入力欄をタップして貼り付けます。</li>
+      <li>青い<strong>「🔌 接続テスト」</strong>ボタンをタップし、<strong>「✅ 接続成功！このまま保存して使えます。」</strong>と表示されたらOKです。</li>
+      <li>必要に応じて「2. 主治医や栄養士からの個別指示」を設定し、一番下の<strong>「✅ この内容で保存して始める」</strong>をタップして完了です！</li>
+    </ol>
+    <div class="shot-box" id="shotBoxTest">
+      <img src="./images/step-test.png" alt="アプリでの接続テスト成功画面" onload="this.parentElement.style.display='block'" onerror="this.parentElement.style.display='none'">
+      <div class="shot-caption">▲ 「✅ 接続成功！」が表示されたら下の「保存して始める」を押します</div>
+    </div>
+    <div class="callout-warn">
+      <strong>❓ 「接続できませんでした：Load failed」と出る場合</strong><br>
+      iPhoneの広告ブロック機能・コンテンツブロッカー・VPN・iCloudプライベートリレーなどが Google への通信を止めていることがあります。一時的にオフにするか、Wi-Fiと4G/5Gを切り替えて再度「🔌 接続テスト」を押してください。
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
